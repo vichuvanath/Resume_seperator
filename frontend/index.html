@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resume Search Engine — Stages 1, 2 &amp; 3</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1>Resume Search Engine</h1>
+        <p class="subtitle">Stages 1–3 · PyMuPDF · Semantic Chunking · Local Embeddings (384d) · ChromaDB · Hybrid RRF</p>
+      </div>
+      <div class="health-pill" id="healthPill">Checking backend...</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Stage 3: Search Engine -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Search Candidates (Stage 3)</h2>
+        <div class="actions-row">
+          <span id="searchHealthBadge" class="muted">Index: checking...</span>
+          <button id="rebuildIndexBtn" class="btn btn-outline btn-sm" type="button">Rebuild BM25 Index</button>
+        </div>
+      </div>
+
+      <form id="searchForm" class="search-form">
+        <div class="search-row">
+          <input
+            id="searchQueryInput"
+            type="text"
+            class="search-input"
+            placeholder="e.g. Find Python developers with FastAPI and PostgreSQL experience"
+            required
+          />
+          <select id="searchModeSelect" class="search-select" title="Retrieval Mode">
+            <option value="hybrid">Hybrid (Vector + BM25 RRF)</option>
+            <option value="vector">Vector Only (ChromaDB)</option>
+            <option value="keyword">Keyword Only (BM25)</option>
+          </select>
+          <input
+            id="topKInput"
+            type="number"
+            class="search-topk"
+            min="1"
+            max="100"
+            value="10"
+            title="Top K candidates"
+          />
+          <button type="submit" class="btn btn-primary" id="searchBtn">Search</button>
+        </div>
+
+        <div class="filter-row">
+          <span class="muted">Section filters:</span>
+          <label class="chip-check"><input type="checkbox" name="sectionFilter" value="skills" /> Skills</label>
+          <label class="chip-check"><input type="checkbox" name="sectionFilter" value="experience" /> Experience</label>
+          <label class="chip-check"><input type="checkbox" name="sectionFilter" value="projects" /> Projects</label>
+          <label class="chip-check"><input type="checkbox" name="sectionFilter" value="education" /> Education</label>
+          <label class="chip-check"><input type="checkbox" name="sectionFilter" value="summary" /> Summary</label>
+          <label class="chip-check"><input type="checkbox" name="sectionFilter" value="certifications" /> Certifications</label>
+        </div>
+      </form>
+
+      <div id="searchBanner" class="banner hidden"></div>
+      <div id="searchResults" class="search-results">
+        <p class="empty-state">Enter a query above to search indexed resumes.</p>
+      </div>
+    </section>
+
+    <!-- Stage 1 & 2: Upload & Batch Actions -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Upload &amp; Process Resumes (Stages 1 &amp; 2)</h2>
+        <div class="actions-row">
+          <button id="processAllBtn" class="btn btn-secondary">Process All Eligible</button>
+          <button id="refreshBtn" class="btn btn-outline">Refresh List</button>
+        </div>
+      </div>
+
+      <form id="uploadForm" class="upload-box">
+        <input id="fileInput" type="file" accept=".pdf,application/pdf" multiple />
+        <button type="submit" class="btn btn-primary" id="uploadBtn">Upload PDF(s)</button>
+      </form>
+      <p class="hint">Select 1 PDF for single upload (<code>/resumes/upload</code>) or multiple PDFs for bulk upload (<code>/resumes/bulk-upload</code>).</p>
+      <div id="statusBanner" class="banner hidden"></div>
+    </section>
+
+    <div class="grid-two">
+      <!-- Candidate List -->
+      <section class="card">
+        <div class="card-header">
+          <h2>Candidates (<span id="candidateCount">0</span>)</h2>
+        </div>
+        <div id="candidateList" class="candidate-list">
+          <p class="empty-state">No resumes uploaded yet.</p>
+        </div>
+      </section>
+
+      <!-- Candidate Inspector -->
+      <section class="card">
+        <div class="card-header">
+          <h2>Candidate Inspector</h2>
+          <span id="selectedFilename" class="muted">Select a candidate</span>
+        </div>
+
+        <div class="tabs">
+          <button class="tab active" data-tab="textTab">Extracted &amp; Cleaned Text</button>
+          <button class="tab" data-tab="sectionsTab">Sections</button>
+          <button class="tab" data-tab="chunksTab">ChromaDB Chunks</button>
+        </div>
+
+        <div id="inspectorEmpty" class="empty-state">
+          Select a candidate from the list or search results to inspect extracted text, detected sections, and ChromaDB chunks.
+        </div>
+
+        <div id="inspectorBody" class="hidden">
+          <div id="textTab" class="tab-panel active"></div>
+          <div id="sectionsTab" class="tab-panel"></div>
+          <div id="chunksTab" class="tab-panel"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

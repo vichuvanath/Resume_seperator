@@ -1,0 +1,9 @@
+nt.sqlite.sqlALTER TABLE max_seq_id ADD COLUMN int_seq_id INTEGER;
+
+-- Convert 8 byte wide big-endian integer as blob to native 64 bit integer.
+-- Adapted from https://stackoverflow.com/a/70296198.
+UPDATE max_seq_id SET int_seq_id = (
+  SELECT (
+       (instr('123456789ABCDEF', substr(hex(seq_id), -1 , 1)) <<  0)
+     | (instr('123456789ABCDEF', substr(hex(seq_id), -2 , 1)) <<  4)
+     | (instr('1

@@ -1,0 +1,5 @@
+. Block table for paged KV cache.
+        If provided, uses flash_attn_with_kvcache for fused attention + cache update. For each request, the block
+        table is a vector of size (max_blocks_per_seq,) with indices indicating the physical location of the cache
+        to read from and write to. The kernel, using the cache_seqlens for that request, knows how much cache to
+        read and dispatc
